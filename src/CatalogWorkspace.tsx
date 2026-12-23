@@ -51,7 +51,48 @@ const acuRows=[
  ['09.01.02','Ensayo de compresión de concreto','UND','Control de calidad',1,'Servicio de laboratorio',[50]]
 ];
 const acus:Acu[]=acuRows.map((x,i)=>({id:'a-'+String(i+1).padStart(3,'0'),code:String(x[0]),name:String(x[1]),unitId:'u-'+String(x[2]).toLowerCase(),family:String(x[3]),performance:Number(x[4]),crew:String(x[5]),items:(x[6] as number[]).map((ri,j)=>({resourceId:resources[ri].id,quantity:[0.08,0.12,0.015,0.04,0.025,0.006,0.02,0.1][j%8]}))}));
-const seed:CatalogData={units,resources,acus,clients:[]};
+const demoClientRows=[
+ ['CLI-MP-001','Municipalidad Provincial de Huamanga','Ayacucho'],
+ ['CLI-MP-002','Municipalidad Provincial de Huanta','Ayacucho'],
+ ['CLI-MP-003','Municipalidad Provincial de La Mar','Ayacucho'],
+ ['CLI-MP-004','Municipalidad Provincial de Cangallo','Ayacucho'],
+ ['CLI-MP-005','Municipalidad Provincial de Vilcas Huamán','Ayacucho'],
+ ['CLI-MP-006','Municipalidad Provincial de Víctor Fajardo','Ayacucho'],
+ ['CLI-MP-007','Municipalidad Provincial de Huancasancos','Ayacucho'],
+ ['CLI-MP-008','Municipalidad Provincial de Lucanas','Ayacucho'],
+ ['CLI-MP-009','Municipalidad Provincial de Parinacochas','Ayacucho'],
+ ['CLI-MP-010','Municipalidad Provincial de Sucre','Ayacucho'],
+ ['CLI-MP-011','Municipalidad Provincial de Paucar del Sara Sara','Ayacucho'],
+ ['CLI-MD-001','Municipalidad Distrital de San Juan Bautista','Huamanga, Ayacucho'],
+ ['CLI-MD-002','Municipalidad Distrital de Carmen Alto','Huamanga, Ayacucho'],
+ ['CLI-MD-003','Municipalidad Distrital de Jesús Nazareno','Huamanga, Ayacucho'],
+ ['CLI-MD-004','Municipalidad Distrital de Andrés Avelino Cáceres Dorregaray','Huamanga, Ayacucho'],
+ ['CLI-MD-005','Municipalidad Distrital de Quinua','Huamanga, Ayacucho'],
+ ['CLI-MD-006','Municipalidad Distrital de Vinchos','Huamanga, Ayacucho'],
+ ['CLI-MD-007','Municipalidad Distrital de Tambillo','Huamanga, Ayacucho'],
+ ['CLI-MD-008','Municipalidad Distrital de Acocro','Huamanga, Ayacucho'],
+ ['CLI-MD-009','Municipalidad Distrital de Chiara','Huamanga, Ayacucho'],
+ ['CLI-MD-010','Municipalidad Distrital de Kimbiri','La Convención, Cusco'],
+ ['CLI-MD-011','Municipalidad Distrital de Pichari','La Convención, Cusco'],
+ ['CLI-MP-012','Municipalidad Provincial de Abancay','Apurímac'],
+ ['CLI-MP-013','Municipalidad Provincial de Andahuaylas','Apurímac'],
+ ['CLI-MP-014','Municipalidad Provincial de Cusco','Cusco'],
+ ['CLI-MP-015','Municipalidad Provincial de Arequipa','Arequipa'],
+ ['CLI-MP-016','Municipalidad Provincial de Lima','Lima'],
+ ['CLI-MP-017','Municipalidad Provincial de Trujillo','La Libertad'],
+ ['CLI-MP-018','Municipalidad Provincial de Huancayo','Junín'],
+ ['CLI-MP-019','Municipalidad Provincial de San Román','Puno'],
+ ['CLI-MP-020','Municipalidad Provincial de Maynas','Loreto'],
+ ['CLI-MP-021','Municipalidad Provincial de Piura','Piura'],
+ ['CLI-MP-022','Municipalidad Provincial de Chiclayo','Lambayeque'],
+ ['CLI-MP-023','Municipalidad Provincial de Tacna','Tacna'],
+ ['CLI-MP-024','Municipalidad Provincial de Coronel Portillo','Ucayali'],
+ ['CLI-MP-025','Municipalidad Provincial de Huaraz','Áncash'],
+ ['CLI-MP-026','Municipalidad Provincial de Cajamarca','Cajamarca']
+];
+const demoClients:Client[]=demoClientRows.map(([code,name,place])=>({id:'demo-'+code.toLowerCase(),code,name,personType:'Persona jurídica',documentType:'RUC',documentNumber:'',contact:'',phone:'',email:'',address:place,active:true}));
+const CLIENT_SEED_KEY='gme-client-demo-seed-v1';
+const seed:CatalogData={units,resources,acus,clients:demoClients};
 const uid=()=>Math.random().toString(36).slice(2,10);
 const money=(n:number)=>n.toLocaleString('es-PE',{minimumFractionDigits:2,maximumFractionDigits:2});
 const emptyData=():CatalogData=>JSON.parse(JSON.stringify(seed));
@@ -67,15 +108,15 @@ function ResourcePicker({value,options,onChange,listId}:{value:string;options:Re
 }
 
 export default function CatalogWorkspace({active}:{active:string}) {
- const [db,setDb]=useState<CatalogData>(()=>{try{const v=localStorage.getItem(KEY);if(!v)return emptyData();const parsed=JSON.parse(v);return {...parsed,clients:Array.isArray(parsed.clients)?parsed.clients:[]}}catch{return emptyData()}});
+ const [db,setDb]=useState<CatalogData>(()=>{try{const v=localStorage.getItem(KEY);if(!v){localStorage.setItem(CLIENT_SEED_KEY,'1');return emptyData()}const parsed=JSON.parse(v);let clients:Client[]=Array.isArray(parsed.clients)?parsed.clients:[];if(!localStorage.getItem(CLIENT_SEED_KEY)){if(clients.length===0)clients=demoClients;localStorage.setItem(CLIENT_SEED_KEY,'1')}return {...parsed,clients}}catch{localStorage.setItem(CLIENT_SEED_KEY,'1');return emptyData()}});
  const [search,setSearch]=useState(''); const [notice,setNotice]=useState(''); const [form,setForm]=useState<any>(null); const [acuLines,setAcuLines]=useState<AcuItem[]>([]); const editorRef=useRef<HTMLDivElement|null>(null);
+ const isUnits=active==='Unidades e índices', isResources=active==='Insumos y recursos', isClients=active==='Clientes';
  useEffect(()=>{localStorage.setItem(KEY,JSON.stringify(db))},[db]);
- useEffect(()=>{if(form?.id&&(isResources||(!isUnits&&!isResources&&!isClients)))editorRef.current?.scrollIntoView({behavior:'smooth',block:'start'})},[form,isResources,isUnits,isClients]);
+ useEffect(()=>{if(form?.id&&(isResources||(!isUnits&&!isResources&&!isClients)))editorRef.current?.scrollIntoView({behavior:'smooth',block:'start'})},[form?.id,active]);
  const unit=(id:string)=>db.units.find(x=>x.id===id);
  const resource=(id:string)=>db.resources.find(x=>x.id===id);
  const acuCost=(a:Acu)=>a.items.reduce((s,l)=>s+l.quantity*(resource(l.resourceId)?.price||0),0);
  const title=active==='Insumos y recursos'?'Insumos y recursos':active==='Unidades e índices'?'Unidades de medida e índices':active==='Clientes'?'Clientes':'Partidas y análisis de costos unitarios';
- const isUnits=active==='Unidades e índices', isResources=active==='Insumos y recursos', isClients=active==='Clientes';
  const list=useMemo(()=>{const q=search.toLowerCase();return isUnits?db.units.filter(x=>Object.values(x).join(' ').toLowerCase().includes(q)):isResources?db.resources.filter(x=>Object.values(x).join(' ').toLowerCase().includes(q)):isClients?db.clients.filter(x=>Object.values(x).join(' ').toLowerCase().includes(q)):db.acus.filter(x=>(x.code+' '+x.name+' '+x.family).toLowerCase().includes(q))},[db,search,isUnits,isResources,isClients]);
  const startNew=()=>{setForm(isUnits?{id:'',code:'',name:'',symbol:'',dimension:'Cantidad'}:isResources?{id:'',code:'',name:'',type:'Material',unitId:db.units[0]?.id||'',index:'',price:'',brand:'',active:true}:isClients?{id:'',code:'',name:'',personType:'Persona jurídica',documentType:'RUC',documentNumber:'',contact:'',phone:'',email:'',address:'',active:true}:{id:'',code:'',name:'',unitId:db.units[1]?.id||db.units[0]?.id||'',family:'',performance:'',performanceMO:'',performanceEQ:'',workdayHours:8});setAcuLines([])};
  const startEdit=(v:any)=>{const perfMO=v.performanceMO??v.performance??0;const perfEQ=v.performanceEQ??v.performance??0;setForm({...v,price:v.price===undefined?'':String(v.price),performanceMO:String(perfMO),performanceEQ:String(perfEQ),workdayHours:v.workdayHours??8});if(!isUnits&&!isResources&&!isClients)setAcuLines(v.items.map((x:AcuItem)=>({...x,crew:x.crew??1})))};
