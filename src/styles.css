@@ -21,3 +21,19 @@
 .table-edit-input{width:100%;min-width:76px;max-width:230px;height:30px;padding:0 7px;border:1px solid #b9c9dc;border-radius:4px;background:#fff;color:#34445b;font:10px 'DM Sans';outline:none;}
 .table-edit-input:focus{border-color:#376c9f;box-shadow:0 0 0 2px rgba(55,108,159,.12);}
 .row-action.save-inline{color:#26764d;border-color:#cfe5d8;background:#f4fbf6;}
+
+/* Creación rápida de insumos y unidades desde el editor ACU */
+.acu-unit-select{display:flex;gap:6px;align-items:center}
+.acu-unit-select select{flex:1;min-width:0}
+.acu-create-option{width:100%;display:flex;align-items:center;gap:7px;padding:9px 11px;border:0;border-top:1px solid #e8edf2;background:#f8fafc;color:#24558d;text-align:left;font:700 10px 'DM Sans';cursor:pointer}
+.acu-create-option:hover{background:#edf4fc}
+.quick-modal-backdrop{position:fixed;inset:0;z-index:1000;background:rgba(18,32,52,.48);display:flex;align-items:center;justify-content:center;padding:20px}
+.quick-modal{width:min(620px,100%);max-height:calc(100vh - 40px);overflow:auto;background:#fff;border:1px solid #dfe5ed;border-radius:8px;box-shadow:0 18px 60px rgba(17,34,55,.24)}
+.quick-modal-head{display:flex;align-items:center;justify-content:space-between;padding:16px 18px;border-bottom:1px solid #e8edf2}
+.quick-modal-head small,.quick-modal-head strong{display:block}
+.quick-modal-head small{font-size:8px;letter-spacing:.8px;color:#8795a6;font-weight:700;margin-bottom:4px}
+.quick-modal-head strong{font:700 14px Manrope;color:#30445d}
+.quick-modal-body{padding:17px}
+.quick-modal-body .catalog-form-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.quick-modal-foot{display:flex;justify-content:flex-end;gap:8px;padding:12px 17px;border-top:1px solid #e8edf2;background:#fbfcfd}
+@media(max-width:600px){.acu-unit-select{align-items:stretch;flex-direction:column}.quick-modal-body .catalog-form-grid{grid-template-columns:1fr}}
