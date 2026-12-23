@@ -97,7 +97,7 @@ const uid=()=>Math.random().toString(36).slice(2,10);
 const money=(n:number)=>n.toLocaleString('es-PE',{minimumFractionDigits:2,maximumFractionDigits:2});
 const emptyData=():CatalogData=>JSON.parse(JSON.stringify(seed));
 type ResourceOption = { id:string; code:string; name:string; unit:string };
-function ResourcePicker({value,options,onChange,listId,onCreate}:{value,options,onChange,listId,onCreate}:{value:string;options:ResourceOption[];onChange:(id:string)=>void;listId:string;onCreate:()=>void}) {
+function ResourcePicker({value,options,onChange,listId,onCreate}:{value:string;options:ResourceOption[];onChange:(id:string)=>void;listId:string;onCreate:()=>void}) {
  const selected=options.find(x=>x.id===value);
  const label=(x:ResourceOption)=>`${x.code} · ${x.name} (${x.unit})`;
  const [draft,setDraft]=useState(selected?label(selected):'');
