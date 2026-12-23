@@ -60,9 +60,10 @@ function ResourcePicker({value,options,onChange,listId}:{value:string;options:Re
  const selected=options.find(x=>x.id===value);
  const label=(x:ResourceOption)=>`${x.code} · ${x.name} (${x.unit})`;
  const [draft,setDraft]=useState(selected?label(selected):'');
+ const [open,setOpen]=useState(false);
  useEffect(()=>{setDraft(selected?label(selected):'')},[value,options]);
- const choose=(text:string)=>{setDraft(text);const match=options.find(x=>label(x).toLowerCase()===text.trim().toLowerCase()||x.code.toLowerCase()===text.trim().toLowerCase()||x.name.toLowerCase()===text.trim().toLowerCase());if(match)onChange(match.id)};
- return <><input className="acu-resource-search" list={listId} value={draft} placeholder="Buscar recurso por código o descripción..." onChange={e=>choose(e.target.value)} onBlur={()=>{const match=options.find(x=>label(x).toLowerCase()===draft.trim().toLowerCase()||x.code.toLowerCase()===draft.trim().toLowerCase()||x.name.toLowerCase()===draft.trim().toLowerCase());if(match)onChange(match.id);else setDraft(selected?label(selected):'')}}/><datalist id={listId}>{options.map(x=><option key={x.id} value={label(x)}/>)}</datalist></>;
+ const filtered=options.filter(x=>`${x.code} ${x.name} ${x.unit}`.toLowerCase().includes(draft.toLowerCase().trim()));
+ return <div className="acu-resource-picker"><input aria-label="Buscar recurso por código o descripción" aria-expanded={open} aria-controls={listId} value={draft} placeholder="Buscar recurso por código o descripción..." onFocus={()=>setOpen(true)} onChange={e=>{setDraft(e.target.value);setOpen(true)}} onKeyDown={e=>{if(e.key==='Escape'){setDraft(selected?label(selected):'');setOpen(false)}if(e.key==='Enter'&&filtered.length===1){onChange(filtered[0].id);setDraft(label(filtered[0]));setOpen(false)}}} onBlur={()=>window.setTimeout(()=>{setOpen(false);setDraft(selected?label(selected):'')},120)}/>{open&&<div className="acu-resource-options" id={listId}>{filtered.length?filtered.map(x=><button type="button" key={x.id} onMouseDown={e=>e.preventDefault()} onClick={()=>{onChange(x.id);setDraft(label(x));setOpen(false)}}><b>{x.code}</b><span>{x.name}</span><small>{x.unit}</small></button>):<div className="acu-resource-empty">No se encontraron recursos.</div>}</div>}</div>;
 }
 
 export default function CatalogWorkspace({active}:{active:string}) {
