@@ -17,7 +17,7 @@ const resourceRows=[
  ['EQ-001','Mezcladora de concreto','Equipo','HM','37',18.00],['EQ-002','Vibrador de concreto','Equipo','HM','37',12.50],['EQ-003','Compactadora tipo plancha','Equipo','HM','37',22.00],['EQ-004','Rodillo vibratorio','Equipo','HM','37',145.00],['EQ-005','Retroexcavadora','Equipo','HM','37',185.00],['EQ-006','Excavadora sobre orugas','Equipo','HM','37',260.00],['EQ-007','Volquete 15 m³','Equipo','HM','37',175.00],['EQ-008','Cargador frontal','Equipo','HM','37',195.00],['EQ-009','Nivel topográfico','Equipo','HM','37',18.50],['EQ-010','Estación total','Equipo','HM','37',28.00],['EQ-011','Motobomba 4 pulg','Equipo','HM','37',32.00],['EQ-012','Camioneta 4x4','Equipo','DIA','37',280.00],
  ['HE-001','Carretilla','Herramienta','UND','39',145.00],['HE-002','Pico','Herramienta','UND','39',48.00],['HE-003','Lampa','Herramienta','UND','39',42.00],['HE-004','Barreta','Herramienta','UND','39',55.00],['HE-005','Cono de seguridad','Herramienta','UND','39',38.00],['SE-001','Ensayo de resistencia a compresión','Servicio','UND','39',35.00],['SE-002','Ensayo de densidad de campo','Servicio','UND','39',95.00],['SE-003','Movilización de equipo','Servicio','GLB','39',850.00],['SC-001','Encofrado y desencofrado especializado','Subcontrato','M2','39',38.00],['SC-002','Perforación diamantina','Subcontrato','M','39',185.00]
 ];
-const resources:Resource[]=resourceRows.map((x,i)=>({id:'r-'+String(i+1).padStart(3,'0'),code:x[0],name:x[1],type:x[2],unitId:'u-'+String(x[3]).toLowerCase(),index:x[4],price:x[5],brand:'',active:true}));
+const resources:Resource[]=resourceRows.map((x,i)=>({id:'r-'+String(i+1).padStart(3,'0'),code:String(x[0]),name:String(x[1]),type:String(x[2]),unitId:'u-'+String(x[3]).toLowerCase(),index:String(x[4]),price:Number(x[5]),brand:'',active:true}));
 const acuRows=[
  ['01.01.01','Trazo y replanteo','M2','Trabajos preliminares',300,'1 operario + 1 peón',[0,1,8,15]],
  ['01.01.02','Limpieza manual de terreno','M2','Trabajos preliminares',250,'1 oficial + 2 peones',[2,1,49,50]],
@@ -49,7 +49,7 @@ const acuRows=[
  ['09.01.01','Ensayo de densidad de campo','UND','Control de calidad',1,'Servicio de laboratorio',[51]],
  ['09.01.02','Ensayo de compresión de concreto','UND','Control de calidad',1,'Servicio de laboratorio',[50]]
 ];
-const acus:Acu[]=acuRows.map((x,i)=>({id:'a-'+String(i+1).padStart(3,'0'),code:x[0],name:x[1],unitId:'u-'+String(x[2]).toLowerCase(),family:x[3],performance:x[4],crew:x[5],items:(x[6] as number[]).map((ri,j)=>({resourceId:resources[ri].id,quantity:[0.08,0.12,0.015,0.04,0.025,0.006,0.02,0.1][j%8]}))}));
+const acus:Acu[]=acuRows.map((x,i)=>({id:'a-'+String(i+1).padStart(3,'0'),code:String(x[0]),name:String(x[1]),unitId:'u-'+String(x[2]).toLowerCase(),family:String(x[3]),performance:Number(x[4]),crew:String(x[5]),items:(x[6] as number[]).map((ri,j)=>({resourceId:resources[ri].id,quantity:[0.08,0.12,0.015,0.04,0.025,0.006,0.02,0.1][j%8]}))}));
 const seed:CatalogData={units,resources,acus};
 const uid=()=>Math.random().toString(36).slice(2,10);
 const money=(n:number)=>n.toLocaleString('es-PE',{minimumFractionDigits:2,maximumFractionDigits:2});
